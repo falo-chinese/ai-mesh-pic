@@ -1,0 +1,2132 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Falo AI Mesh 圖片中轉站 v1.01 by Falo x Force Cheng 2026/5/15.">
+  <meta name="author" content="Falo x Force Cheng">
+  <meta name="generator" content="Falo AI Mesh">
+  <meta name="geo.region" content="TW">
+  <meta name="geo.placename" content="Taiwan">
+  <meta property="og:title" content="Falo AI Mesh 圖片中轉站 v1.01">
+  <meta property="og:description" content="Falo x Force Cheng 2026/5/15 - 圖片 URL、檔案上傳與 AI Mesh 指令封包中轉。">
+  <meta property="og:type" content="website">
+  <title>Falo AI Mesh 圖片中轉站 v1.01</title>
+  <link rel="icon" href="data:,">
+  <style>
+    :root {
+      --bg: #f5f7fa;
+      --surface: #ffffff;
+      --ink: #1d2430;
+      --muted: #667085;
+      --line: #d8dee8;
+      --accent: #0f766e;
+      --accent-dark: #115e59;
+      --danger: #b42318;
+      --good: #067647;
+      --warn: #b54708;
+      --info: #175cd3;
+      --shadow: 0 10px 28px rgba(16, 24, 40, 0.08);
+      --radius: 8px;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.5;
+    }
+
+    a { color: var(--accent-dark); }
+
+    header {
+      background: #101828;
+      color: #fff;
+      border-bottom: 4px solid var(--accent);
+    }
+
+    .shell {
+      width: min(1180px, calc(100% - 32px));
+      margin: 0 auto;
+    }
+
+    .topbar {
+      min-height: 128px;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: 18px;
+      align-items: center;
+      padding: 24px 0;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(1.65rem, 2.4vw, 2.45rem);
+      letter-spacing: 0;
+    }
+
+    .subtitle {
+      margin: 8px 0 0;
+      color: #d0d5dd;
+    }
+
+    .badge-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 14px;
+    }
+
+    .badge,
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      border-radius: 999px;
+      padding: 4px 10px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .badge {
+      border: 1px solid rgba(255, 255, 255, 0.24);
+      color: #eef2f7;
+    }
+
+    .pill {
+      background: #ecfdf3;
+      color: var(--good);
+    }
+
+    .pill.warn {
+      background: #fff6e6;
+      color: var(--warn);
+    }
+
+    .login-state {
+      min-width: 180px;
+      justify-content: center;
+      background: rgba(15, 118, 110, 0.2);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      color: #ecfeff;
+    }
+
+    main {
+      display: grid;
+      gap: 18px;
+      padding: 24px 0 44px;
+    }
+
+    .tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .tab-button.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+
+    .tab-view { display: none; }
+    .tab-view.active { display: grid; gap: 18px; }
+
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+    }
+
+    .panel-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 14px 16px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .panel h2 {
+      margin: 0;
+      font-size: 1rem;
+      letter-spacing: 0;
+    }
+
+    .panel-body { padding: 16px; }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 340px minmax(0, 1fr);
+      gap: 18px;
+      align-items: start;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    form,
+    .controls {
+      display: grid;
+      gap: 12px;
+    }
+
+    label {
+      display: grid;
+      gap: 6px;
+      color: var(--muted);
+      font-size: 0.86rem;
+      font-weight: 700;
+    }
+
+    input,
+    select,
+    textarea {
+      width: 100%;
+      min-height: 40px;
+      border: 1px solid #c9d2df;
+      border-radius: 6px;
+      padding: 9px 10px;
+      color: var(--ink);
+      background: #fff;
+      font: inherit;
+    }
+
+    textarea {
+      min-height: 92px;
+      resize: vertical;
+    }
+
+    button,
+    .button-link {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      min-height: 40px;
+      border: 1px solid #c0cad8;
+      border-radius: 6px;
+      padding: 8px 12px;
+      background: #fff;
+      color: var(--ink);
+      font: inherit;
+      font-weight: 750;
+      cursor: pointer;
+      text-decoration: none;
+      transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+    }
+
+    button.primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+
+    button.danger {
+      background: var(--danger);
+      border-color: var(--danger);
+      color: #fff;
+    }
+
+    button.is-running {
+      background: #dbeafe;
+      border-color: var(--info);
+      color: var(--info);
+    }
+
+    button.is-success {
+      background: #dcfae6;
+      border-color: var(--good);
+      color: var(--good);
+    }
+
+    button.is-error {
+      background: #fee4e2;
+      border-color: var(--danger);
+      color: var(--danger);
+    }
+
+    button:disabled {
+      opacity: 0.65;
+      cursor: not-allowed;
+    }
+
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .login-actions {
+      display: grid;
+      gap: 10px;
+    }
+
+    .login-actions .actions {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .login-actions .setup-actions {
+      grid-template-columns: 1fr;
+    }
+
+    .login-actions button {
+      min-width: 0;
+      padding-left: 8px;
+      padding-right: 8px;
+      white-space: nowrap;
+      font-size: 0.92rem;
+    }
+
+    button.resource {
+      background: #ecfdf3;
+      border-color: var(--accent);
+      color: var(--accent-dark);
+    }
+
+    .local-status {
+      border: 1px solid var(--line);
+      border-left: 5px solid #98a2b3;
+      border-radius: 6px;
+      padding: 9px 10px;
+      background: #f8fafc;
+      color: var(--muted);
+      min-height: 40px;
+    }
+
+    .local-status.running {
+      border-left-color: var(--info);
+      background: #eff8ff;
+      color: var(--info);
+    }
+
+    .local-status.success {
+      border-left-color: var(--good);
+      background: #ecfdf3;
+      color: var(--good);
+    }
+
+    .local-status.error {
+      border-left-color: var(--danger);
+      background: #fef3f2;
+      color: var(--danger);
+    }
+
+    .full { grid-column: 1 / -1; }
+    .muted { color: var(--muted); }
+
+    .field-block {
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 14px;
+      background: #fbfcfe;
+      display: grid;
+      gap: 12px;
+    }
+
+    .field-block h3 {
+      margin: 0;
+      font-size: 0.98rem;
+      letter-spacing: 0;
+    }
+
+    .management-list {
+      display: grid;
+      gap: 12px;
+    }
+
+    .management-card {
+      display: grid;
+      grid-template-columns: 156px minmax(0, 1fr);
+      gap: 14px;
+      padding: 14px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: #fff;
+    }
+
+    .thumb {
+      display: grid;
+      place-items: center;
+      width: 100%;
+      aspect-ratio: 4 / 3;
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      background: #f2f4f7;
+      color: var(--muted);
+      overflow: hidden;
+      text-align: center;
+      font-size: 0.86rem;
+      font-weight: 700;
+    }
+
+    .thumb img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .management-card h3 {
+      margin: 0 0 8px;
+      font-size: 1rem;
+      letter-spacing: 0;
+    }
+
+    .management-card p {
+      margin: 6px 0;
+      color: var(--muted);
+      overflow-wrap: anywhere;
+    }
+
+    .management-body {
+      display: grid;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .management-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .management-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .management-field {
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      padding: 10px;
+      background: #fbfcfe;
+      min-width: 0;
+    }
+
+    .management-field strong {
+      display: block;
+      color: #344054;
+      font-size: 0.82rem;
+      margin-bottom: 4px;
+    }
+
+    .management-field div {
+      color: var(--muted);
+      overflow-wrap: anywhere;
+    }
+
+    .url-row {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto auto;
+      gap: 8px;
+      align-items: center;
+      padding: 10px;
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      background: #f8fafc;
+      margin-top: 10px;
+    }
+
+    .reader-list-wrap {
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: #fff;
+      padding: 12px;
+      display: grid;
+      gap: 12px;
+    }
+
+    .package-panel {
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: #fbfcfe;
+      padding: 12px;
+      display: grid;
+      gap: 10px;
+    }
+
+    .package-panel summary {
+      cursor: pointer;
+      font-weight: 800;
+      color: #344054;
+    }
+
+    .package-panel pre {
+      max-height: 360px;
+      overflow: auto;
+    }
+
+    .doc-flow {
+      display: grid;
+      gap: 10px;
+      margin: 12px 0;
+    }
+
+    .doc-step {
+      border: 1px solid var(--line);
+      border-left: 5px solid var(--accent);
+      border-radius: var(--radius);
+      padding: 12px;
+      background: #fbfcfe;
+    }
+
+    .doc-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 10px;
+    }
+
+    .doc-table th,
+    .doc-table td {
+      border-bottom: 1px solid var(--line);
+      padding: 9px 10px;
+      text-align: left;
+      vertical-align: top;
+    }
+
+    .doc-table th {
+      background: #eef2f7;
+      color: #344054;
+    }
+
+    .doc-details {
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: #fbfcfe;
+      padding: 12px;
+    }
+
+    .doc-details + .doc-details {
+      margin-top: 12px;
+    }
+
+    .doc-details summary {
+      cursor: pointer;
+      font-weight: 800;
+      color: #344054;
+    }
+
+    .doc-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+    }
+
+    .doc-toolbar .actions {
+      flex-shrink: 0;
+    }
+
+    .doc-intro {
+      margin: 0;
+      color: var(--muted);
+      max-width: 860px;
+    }
+
+    .doc-section-body {
+      display: grid;
+      gap: 12px;
+      margin-top: 12px;
+    }
+
+    .doc-section-body p {
+      margin: 0;
+    }
+
+    .doc-md-output {
+      margin: 12px 0;
+    }
+
+    code,
+    pre {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.88rem;
+      overflow-wrap: anywhere;
+    }
+
+    pre {
+      margin: 0;
+      padding: 12px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: #f8fafc;
+      overflow-x: auto;
+      white-space: pre-wrap;
+    }
+
+    .pager {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 10px;
+      align-items: center;
+      margin-top: 12px;
+    }
+
+    footer {
+      color: var(--muted);
+      text-align: center;
+      padding: 12px 0 0;
+    }
+
+    @media (max-width: 860px) {
+      .topbar,
+      .grid-2,
+      .form-grid,
+      .management-card,
+      .management-grid,
+      .url-row {
+        grid-template-columns: 1fr;
+      }
+
+      .login-state {
+        justify-content: flex-start;
+        min-width: 0;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="shell topbar">
+      <div>
+        <h1>Falo AI Mesh 圖片中轉站 <span class="badge">v1.01</span></h1>
+        <p class="subtitle">檔案上傳、圖片 URL 中轉、清單管理與 AI Mesh 指令封包。</p>
+        <div class="badge-row">
+          <span class="badge">Falo x Force Cheng</span>
+          <span class="badge">2026/5/15</span>
+          <span class="badge">GitHub Pages Ready</span>
+        </div>
+      </div>
+      <div class="pill login-state" id="loginState">尚未登入</div>
+    </div>
+  </header>
+
+  <main class="shell">
+    <nav class="tabs" aria-label="Main tabs">
+      <button class="tab-button active" data-tab="main" type="button">主頁：上傳與管理</button>
+      <button class="tab-button" data-tab="userPoc" type="button">Tab2：其他使用者 POC</button>
+      <button class="tab-button" data-tab="agentPoc" type="button">Tab3：AI Agent POC</button>
+      <button class="tab-button" data-tab="resources" type="button">Tab4：專案資源下載區</button>
+    </nav>
+
+    <section class="tab-view active" id="tab-main">
+      <section class="grid-2">
+        <div class="panel">
+          <div class="panel-head"><h2>設定與登入</h2></div>
+          <div class="panel-body">
+            <form id="loginForm">
+              <label>
+                GAS Web App URL
+                <input id="apiUrl" type="url" placeholder="https://script.google.com/macros/s/.../exec">
+              </label>
+              <div class="form-grid">
+                <label>
+                  使用者名稱
+                  <input id="username" autocomplete="username" placeholder="user001">
+                </label>
+                <label>
+                  密碼
+                  <input id="password" type="password" autocomplete="current-password" placeholder="密碼提示：六六大順">
+                </label>
+              </div>
+              <div class="login-actions">
+                <div class="actions setup-actions">
+                  <button type="button" id="useDefaultGasUrl">帶入預設 GAS URL</button>
+                </div>
+                <div class="actions auth-actions">
+                  <button class="primary" type="submit">登入</button>
+                  <button type="button" id="logoutButton" class="danger">清除登入</button>
+                </div>
+                <div class="actions resource-actions">
+                  <button class="resource" type="button" id="openSpreadsheet" disabled>開啟 Google Sheet</button>
+                  <button class="resource" type="button" id="openUploadFolder" disabled>開啟上傳資料夾</button>
+                </div>
+              </div>
+              <div class="local-status" id="loginStatus">尚未執行登入動作。</div>
+              <p class="muted">帳號：<code>user001</code>、<code>admin</code>、<code>agent</code>。密碼提示：六六大順。</p>
+            </form>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-head"><h2>主功能精神</h2></div>
+          <div class="panel-body">
+            <p>這支程式的主體是檔案/圖片中轉管理：上傳檔案或提供 Google 圖片 URL，建立可被 AI Mesh 其他節點讀取的 relay record。</p>
+            <p class="muted">使用者與 AI 模擬被放到 Tab2 / Tab3，主頁保持在上傳、必要資訊、清單管理。</p>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel">
+        <div class="panel-head">
+          <h2>主頁：上傳檔案與必要資訊</h2>
+          <button id="refreshImages" type="button">刷新清單</button>
+        </div>
+        <div class="panel-body">
+          <form id="relayForm">
+            <div class="field-block">
+              <h3>Block A：使用者上傳 prompt + memo1</h3>
+              <div class="form-grid">
+                <label>
+                  上傳圖片/檔案
+                  <input name="file" type="file" accept="image/*">
+                </label>
+                <label>
+                  或貼 Google 圖片 URL
+                  <input name="image_url" placeholder="https://drive.google.com/uc?export=view&id=...">
+                </label>
+                <label>
+                  檔名備註
+                  <input name="image_file_name" placeholder="例如：客戶A截圖 / 發票測試圖">
+                </label>
+                <label>
+                  原始檔名
+                  <input name="original_file_name" placeholder="上傳檔案時會自動帶入">
+                </label>
+                <label class="full">
+                  使用者 prompt
+                  <textarea name="original_prompt" placeholder="使用者希望 AI Mesh 怎麼理解這份檔案"></textarea>
+                </label>
+                <label class="full">
+                  memo1
+                  <textarea name="original_prompt_memo" placeholder="使用者補充背景、來源、用途或限制"></textarea>
+                </label>
+              </div>
+            </div>
+
+            <div class="field-block">
+              <h3>Block B：留給下一棒 / 其他節點的欄位</h3>
+              <div class="form-grid">
+                <label>
+                  Relay Mode
+                  <select name="relay_mode" id="relayMode">
+                    <option value="image_url_only">只提供圖片 URL</option>
+                    <option value="prompt_package">完整指令封包</option>
+                  </select>
+                </label>
+                <label>
+                  Target Note / 下一棒
+                  <input name="target_note" placeholder="ai-mesh-note-vision-01">
+                </label>
+                <label>
+                  Source Node
+                  <input name="source_node" placeholder="browser-dashboard / user001 / node-id">
+                </label>
+                <label class="full">
+                  Prompt Response
+                  <textarea name="reply_prompt" placeholder="留給 AI runtime / 下一個 node 的回覆或處理規則"></textarea>
+                </label>
+                <label class="full">
+                  Prompt Response memo
+                  <textarea name="reply_prompt_memo" placeholder="留給 AI runtime / 下一個 node 的注意事項；這裡也可以先手動填"></textarea>
+                </label>
+              </div>
+            </div>
+
+            <div class="actions">
+              <button class="primary" id="relaySubmitButton" type="submit">建立 Relay</button>
+              <button type="button" id="generateFormPackage">產生指令封包</button>
+              <button type="button" id="cancelEdit" hidden>取消修改</button>
+            </div>
+            <div class="local-status" id="relayStatus">尚未建立 relay。</div>
+            <div id="formPackagePanel"></div>
+          </form>
+        </div>
+      </section>
+
+      <section class="panel">
+        <div class="panel-head">
+          <h2>檔案管理清單</h2>
+          <span class="pill" id="readerCount">0 / 0</span>
+        </div>
+        <div class="panel-body">
+          <div class="controls">
+            <div class="form-grid">
+              <label>
+                搜尋
+                <input id="readerSearch" placeholder="搜尋檔名、URL、prompt、狀態、使用者">
+              </label>
+              <label>
+                篩選：清單狀態
+                <select id="filterStatus">
+                  <option value="all">全部</option>
+                  <option value="active">active</option>
+                  <option value="trashed">trashed</option>
+                </select>
+              </label>
+              <label>
+                篩選：處理狀態
+                <select id="filterProcessStatus">
+                  <option value="all">全部</option>
+                  <option value="pending">pending</option>
+                  <option value="processing">processing</option>
+                  <option value="done">done</option>
+                  <option value="error">error</option>
+                </select>
+              </label>
+              <label>
+                篩選：模式
+                <select id="filterRelayMode">
+                  <option value="all">全部</option>
+                  <option value="image_url_only">image_url_only</option>
+                  <option value="prompt_package">prompt_package</option>
+                </select>
+              </label>
+              <label>
+                篩選：使用者
+                <select id="filterUsername">
+                  <option value="all">全部</option>
+                </select>
+              </label>
+              <label>
+                排序欄位
+                <select id="readerSortField">
+                  <option value="updated_at">最新更新時間</option>
+                  <option value="created_at">建立時間</option>
+                  <option value="image_file_name">檔案備註</option>
+                </select>
+              </label>
+              <label>
+                排序方向
+                <select id="readerSortDir">
+                  <option value="desc">降冪</option>
+                  <option value="asc">升冪</option>
+                </select>
+              </label>
+              <label>
+                每頁筆數
+                <select id="readerPageSize">
+                  <option value="10">10</option>
+                  <option value="50">50</option>
+                  <option value="all">無限制</option>
+                </select>
+              </label>
+            </div>
+            <div class="local-status" id="listStatus">清單尚未刷新。</div>
+            <div class="reader-list-wrap" id="readerTable"></div>
+            <div class="pager">
+              <div class="actions">
+                <button type="button" id="readerPrev">上一頁</button>
+                <button type="button" id="readerNext">下一頁</button>
+              </div>
+              <div class="muted" id="readerPageInfo">page 1</div>
+            </div>
+            <div class="local-status" id="readerStatus">清單使用目前已載入資料，不額外打 API。</div>
+          </div>
+        </div>
+      </section>
+    </section>
+
+    <section class="tab-view" id="tab-userPoc">
+      <section class="panel">
+        <div class="panel-head"><h2>Tab2：其他使用者如何調用中轉站</h2></div>
+        <div class="panel-body">
+          <p>這個 tab 給「不是管理者、不是 AI agent」的外部使用者看。使用者的任務很單純：把圖片 URL 或完整指令封包丟進中轉站，讓後面的 AI Mesh node 自行讀取。</p>
+
+          <div class="doc-flow">
+            <div class="doc-step"><strong>Step 1</strong>：取得 GAS Web App URL 與使用者帳號。密碼請由管理者提供；公開文件只顯示提示，不直接公開真密碼。</div>
+            <div class="doc-step"><strong>Step 2</strong>：準備圖片。可以使用 Dashboard 上傳，也可以貼 Google Drive 圖片 URL。Drive 檔案需要「知道連結者可檢視」。</div>
+            <div class="doc-step"><strong>Step 3</strong>：選擇模式。只傳圖片就用 <code>image_url_only</code>；需要把 prompt / memo 一起交給 AI node，就用 <code>prompt_package</code>。</div>
+            <div class="doc-step"><strong>Step 4</strong>：送出 <code>create_relay</code>。成功後會得到 <code>relay_id</code>，之後查詢、修改、回填都以 <code>relay_id</code> 為準。</div>
+          </div>
+
+          <h3>使用者最小欄位</h3>
+          <table class="doc-table">
+            <thead><tr><th>欄位</th><th>用途</th></tr></thead>
+            <tbody>
+              <tr><td><code>username</code> / <code>password</code></td><td>呼叫 API 的帳號密碼。POC 預設有 <code>user001</code>、<code>admin</code>、<code>agent</code>。</td></tr>
+              <tr><td><code>relay_mode</code></td><td><code>image_url_only</code> 或 <code>prompt_package</code>。</td></tr>
+              <tr><td><code>image_url</code></td><td>給 AI node 讀取的圖片 URL。縮圖只是人類輔助顯示，真正資料來源仍是這個欄位。</td></tr>
+              <tr><td><code>image_file_name</code></td><td>檔案備註，給人類辨識清單用，不需要唯一。</td></tr>
+              <tr><td><code>original_prompt</code></td><td>使用者希望 AI node 做什麼。</td></tr>
+              <tr><td><code>original_prompt_memo</code></td><td>背景、限制、來源、用途等補充說明。</td></tr>
+              <tr><td><code>reply_prompt</code></td><td>給下一棒 AI runtime 的回覆或處理規則。</td></tr>
+              <tr><td><code>reply_prompt_memo</code></td><td>給下一棒的注意事項或格式提醒。</td></tr>
+            </tbody>
+          </table>
+
+          <h3>情境一：只提供圖片 URL</h3>
+          <pre>{
+  "action": "create_relay",
+  "username": "user001",
+  "password": "******",
+  "relay_mode": "image_url_only",
+  "image_url": "https://drive.google.com/uc?export=view&id=GOOGLE_FILE_ID",
+  "image_file_name": "圖片備註",
+  "source_node": "external-user",
+  "target_note": "ai-mesh-note-default"
+}</pre>
+
+          <h3>情境二：完整指令封包</h3>
+          <pre>{
+  "action": "create_relay",
+  "username": "user001",
+  "password": "******",
+  "relay_mode": "prompt_package",
+  "image_url": "https://drive.google.com/uc?export=view&id=GOOGLE_FILE_ID",
+  "image_file_name": "圖片備註",
+  "original_file_name": "receipt.png",
+  "source_node": "external-user",
+  "target_note": "ai-mesh-note-vision-01",
+  "original_prompt": "請觀察這張圖片，整理出可給下一個 AI node 使用的重點。",
+  "original_prompt_memo": "這張圖片來自客戶提供的發票截圖。",
+  "reply_prompt": "請用繁體中文條列回覆，並標出需要人類確認的欄位。",
+  "reply_prompt_memo": "若圖片模糊，請回報需要重新上傳。"
+}</pre>
+
+          <h3>成功判斷</h3>
+          <p>API 回傳 <code>ok: true</code>，並包含 <code>relay.relay_id</code>。使用者可以把這個 <code>relay_id</code> 留下來，之後修改 metadata 或追蹤 agent 回填結果。</p>
+
+          <h3>使用者注意事項</h3>
+          <ul>
+            <li>不要放高敏感個資或正式憑證資料，這是 POC/MVP。</li>
+            <li>檔案備註、原始檔名、圖片 URL 都不要求唯一；真正更新依據是 <code>relay_id</code>。</li>
+            <li>如果縮圖沒有顯示，不代表任務壞掉；AI node 主要讀的是 <code>image_url</code>。</li>
+            <li>如果是 Google Drive 圖片，請確認檔案權限允許知道連結者檢視。</li>
+          </ul>
+        </div>
+      </section>
+    </section>
+
+    <section class="tab-view" id="tab-agentPoc">
+      <section class="panel">
+        <div class="panel-head"><h2>Tab3：AI Agent 如何讀取與回填</h2></div>
+        <div class="panel-body">
+          <div class="doc-toolbar">
+            <p class="doc-intro" id="agentGuideIntro"></p>
+            <div class="actions">
+              <button type="button" id="showAgentGuideMd">輸出 Markdown</button>
+              <button type="button" id="copyAgentGuideMd">複製 Markdown</button>
+              <button type="button" id="downloadAgentGuideMd">下載 .md</button>
+            </div>
+          </div>
+          <div class="local-status" id="agentGuideStatus">Tab3 內容由同一份資料產生 HTML 與 Markdown。</div>
+          <div class="doc-md-output" id="agentGuideMdOutput" hidden></div>
+          <div id="agentGuideHtml"></div>
+        </div>
+      </section>
+    </section>
+
+    <section class="tab-view" id="tab-resources">
+      <section class="panel">
+        <div class="panel-head"><h2>Tab4：專案資源下載區</h2></div>
+        <div class="panel-body">
+          <p>這裡放給使用者、教學參與者或 AI node 參考的專案資源。檔案權限由 Google Drive 資料夾本身決定。</p>
+          <div class="doc-flow">
+            <div class="doc-step">
+              <strong>專案資源區</strong><br>
+              <a class="button-link" href="https://drive.google.com/drive/u/1/folders/1wZ1yTmBF2upD-cE1uFNYsQR8lhcgCuh1" target="_blank" rel="noopener">開啟專案資源區</a>
+            </div>
+          </div>
+        </div>
+      </section>
+    </section>
+
+    <footer>Falo x Force Cheng 2026/5/15</footer>
+  </main>
+
+  <script>
+    const storeKey = 'falo-ai-mesh-relay-v010';
+    const defaultGasUrl = 'https://script.google.com/macros/s/AKfycbxofY38AXigdQ3fb3h3K7UK5a2GHCSSYQWoRp8jWqDuGkodFtAOhrEwMhMSWR5k4hJnOw/exec';
+    const state = {
+      apiUrl: '',
+      username: '',
+      password: '',
+      role: '',
+      spreadsheetUrl: '',
+      uploadFolderUrl: '',
+      editRelayId: '',
+      packages: {},
+      rows: [],
+      readerPage: 1
+    };
+
+    const demoRows = [
+      {
+        relay_id: 'REL-DEMO-001',
+        relay_mode: 'image_url_only',
+        username: 'user001',
+        source_node: 'demo-user',
+        target_note: 'ai-mesh-note-default',
+        image_file_name: 'Demo URL 備註',
+        original_file_name: 'demo-url-only.png',
+        stored_file_name: '',
+        drive_file_id: 'demo-drive-file-id',
+        image_url: 'https://placehold.co/960x720/png?text=Falo+URL+Only',
+        original_prompt: '請觀察這張圖片，整理出可給下一個 AI node 使用的重點。',
+        original_prompt_memo: 'memo1 demo',
+        reply_prompt: '',
+        reply_prompt_memo: '',
+        process_status: 'pending',
+        status: 'active',
+        created_at: new Date(Date.now() - 3600000).toISOString(),
+        updated_at: new Date(Date.now() - 3600000).toISOString()
+      },
+      {
+        relay_id: 'REL-DEMO-002',
+        relay_mode: 'prompt_package',
+        username: 'user001',
+        source_node: 'demo-user',
+        target_note: 'ai-mesh-note-vision-01',
+        image_file_name: 'Demo package 備註',
+        original_file_name: 'demo-package.png',
+        stored_file_name: 'demo-package__20260517231305.png',
+        drive_file_id: 'demo-drive-file-id-2',
+        image_url: 'https://placehold.co/960x720/png?text=Falo+Prompt+Package',
+        original_prompt: '請判斷圖片內容是否適合作為教學素材。',
+        original_prompt_memo: '使用者 memo1',
+        reply_prompt: '請用條列式回覆觀察與建議。',
+        reply_prompt_memo: 'Prompt Response memo',
+        process_status: 'done',
+        response_text: '這是一張 demo 圖，適合展示 relay package。',
+        status: 'trashed',
+        trashed_by: 'user001',
+        trashed_at: new Date().toISOString(),
+        created_at: new Date().toISOString(),
+        updated_at: new Date().toISOString()
+      }
+    ];
+
+    const agentGuideDocument = {
+      title: 'Falo AI Mesh 圖片中轉站：AI Agent GAS 自動化接口指南',
+      version: 'v1.01',
+      intro: '這份內容給人閱讀，也給 AI runtime / browser agent / OCR node 作為接口參考。HTML 折疊版與 Markdown 匯出版都從同一份內容資料產生，避免文件版本不一致。',
+      groups: [
+        {
+          title: '第一大塊：功能介紹',
+          description: '先用工作流角度理解 agent 怎麼跟這個 GAS 中轉站溝通：抓資料、更新資料，以及未來保留的批次作業。',
+          sections: [
+            {
+              title: '1. 抓資料',
+              summary: 'Agent 從中轉站取得待處理 relay record，不需要操作 HTML。',
+              paragraphs: [
+                '建議 agent 先用 `login` 確認帳號可用，再呼叫 `list_pending_relay` 抓待處理任務。',
+                '回傳資料裡真正要處理的是 `image_url`、`original_prompt`、`original_prompt_memo`、`reply_prompt`、`reply_prompt_memo`、`target_note`。縮圖只是人類管理清單用，不是 agent 的主要資料來源。',
+                '如果有多個 agent 同時工作，可以在處理前呼叫 `claim_relay`，把任務標記為某個 agent 正在處理。'
+              ],
+              steps: [
+                '呼叫 `list_pending_relay`，取得 `process_status = pending` 且 `status = active` 的資料。',
+                '逐筆讀取 `relay_id` 與圖片 / prompt 欄位。',
+                '必要時呼叫 `claim_relay`，避免同一筆被多個 agent 重複處理。',
+                '開始讀圖、OCR、整理資料或交給下一個 AI node。'
+              ],
+              fields: [
+                ['`relay_id`', '任務 ID。所有查詢、claim、更新、錯誤回填都以它為準。'],
+                ['`relay_mode`', '`image_url_only` 表示只處理圖片；`prompt_package` 表示圖片加上完整指令封包。'],
+                ['`image_url`', 'Agent 讀取圖片的主要 URL。'],
+                ['`image_file_name`', '人類填的檔案備註，可作為任務描述。'],
+                ['`original_file_name`', '使用者上傳時的原始檔名。'],
+                ['`original_prompt`', '使用者原始要求，也就是 agent 的主要任務描述。'],
+                ['`original_prompt_memo`', '使用者補充背景、來源、限制或用途。'],
+                ['`reply_prompt`', 'Prompt Response。給 AI runtime / 下一棒 node 的回覆或處理規則。'],
+                ['`reply_prompt_memo`', 'Prompt Response memo。給下一棒的格式、語氣、限制或注意事項。'],
+                ['`target_note`', '目標 AI Mesh note / node 名稱。']
+              ]
+            },
+            {
+              title: '2. 更新資料',
+              summary: 'Agent 處理完後，把結果回填到同一筆 relay record。',
+              paragraphs: [
+                '成功處理時使用 `update_relay_result`。失敗時使用 `mark_relay_error`。這兩個接口都用 `relay_id` 定位資料。',
+                'Agent 不應該覆蓋使用者原始 prompt，也不應該刪除 Google Drive 檔案。這個中轉站的主體是 metadata relay，不是正式檔案治理系統。',
+                '回填結果建議至少包含 `response_text`。如果有結構化結果，可以同時放入 `response_json`。'
+              ],
+              steps: [
+                '處理成功：呼叫 `update_relay_result`，寫入 `response_text`、`response_json`、`response_memo`。',
+                '處理失敗：呼叫 `mark_relay_error`，寫入可讀的 `error_message`。',
+                '不要把任務標記為 `done` 卻沒有回填任何結果。',
+                '不要用 Sheet row number、檔名、URL 當唯一依據；只用 `relay_id`。'
+              ]
+            },
+            {
+              title: '3. 批次作業（保留未來用）',
+              summary: '目前 POC 先以少量資料為主，批次能力保留成未來擴充點。',
+              paragraphs: [
+                '未來可以補 `batch_list_pending_relay`、`batch_update_relay_result`、`batch_mark_error` 等接口，讓多筆資料一次處理。',
+                '批次作業要特別注意 partial success：一批裡面有些成功、有些失敗時，回傳格式應該逐筆列出狀態，而不是只回傳整批成功或失敗。',
+                '目前階段建議 agent 用簡單迴圈逐筆呼叫現有接口，讓 POC 容易理解、容易 debug。'
+              ],
+              notes: [
+                '批次接口未部署前，不要假設 server 支援一次更新多筆。',
+                '批次作業未來仍應保留 operation log，方便教學與治理追蹤。'
+              ]
+            }
+          ]
+        },
+        {
+          title: '第二大塊：此 GAS 已有接口',
+          description: '這裡用接口契約方式列出 agent 可以怎麼呼叫 GAS。範例密碼以 `******` 表示，真實密碼由管理者另外提供。',
+          sections: [
+            {
+              title: 'login',
+              summary: '確認帳號密碼可用，並取得 server 目前使用的 Google Sheet / 上傳資料夾 URL。',
+              request: {
+                action: 'login',
+                username: 'agent',
+                password: '******'
+              },
+              response: {
+                ok: true,
+                user: { username: 'agent', role: 'agent' },
+                spreadsheet_url: 'https://docs.google.com/spreadsheets/d/SPREADSHEET_ID/edit',
+                upload_folder_url: 'https://drive.google.com/drive/folders/UPLOAD_FOLDER_ID'
+              },
+              notes: [
+                '`spreadsheet_url` 與 `upload_folder_url` 由 Code.gs 的設定或預設值回傳，不是 HTML 寫死。',
+                'Agent 自動化通常不用打開 Sheet，但這個回傳方便人類維護與 debug。'
+              ]
+            },
+            {
+              title: 'list_pending_relay',
+              summary: '取得待處理 relay。這是 agent 抓資料的主要入口。',
+              request: {
+                action: 'list_pending_relay',
+                username: 'agent',
+                password: '******'
+              },
+              response: {
+                ok: true,
+                rows: [
+                  {
+                    relay_id: 'REL-20260517120000-12345',
+                    relay_mode: 'prompt_package',
+                    image_url: 'https://drive.google.com/uc?export=view&id=GOOGLE_FILE_ID',
+                    original_prompt: '請觀察圖片並整理重點。',
+                    reply_prompt: '請用繁體中文條列回覆。',
+                    process_status: 'pending',
+                    status: 'active'
+                  }
+                ]
+              },
+              notes: [
+                '抓到資料後，agent 應該先保存 `relay_id`。',
+                '資料少時可以一次取回清單；這是 POC，不先做複雜分頁 API。'
+              ]
+            },
+            {
+              title: 'claim_relay',
+              summary: '把某筆任務標記為某個 agent 正在處理，適合多 agent 情境。',
+              request: {
+                action: 'claim_relay',
+                username: 'agent',
+                password: '******',
+                relay_id: 'REL-20260517120000-12345',
+                assigned_agent: 'agent-vision-01'
+              },
+              response: {
+                ok: true,
+                relay_id: 'REL-20260517120000-12345',
+                process_status: 'processing',
+                assigned_agent: 'agent-vision-01'
+              },
+              notes: [
+                '單 agent POC 可以不 claim，直接處理後回填。',
+                '多 agent 時建議 claim，避免重複讀同一張圖。'
+              ]
+            },
+            {
+              title: 'get_relay',
+              summary: '用 `relay_id` 取得單筆 relay 詳細資料。',
+              request: {
+                action: 'get_relay',
+                username: 'agent',
+                password: '******',
+                relay_id: 'REL-20260517120000-12345'
+              },
+              response: {
+                ok: true,
+                relay: {
+                  relay_id: 'REL-20260517120000-12345',
+                  image_url: 'https://drive.google.com/uc?export=view&id=GOOGLE_FILE_ID',
+                  original_prompt: '請觀察圖片並整理重點。',
+                  response_text: ''
+                }
+              },
+              notes: [
+                '適合 agent 已知道 `relay_id`，需要重新讀取最新 metadata 時使用。',
+                '修改視窗也是以 `relay_id` 載入資料。'
+              ]
+            },
+            {
+              title: 'list_relay',
+              summary: '取得清單資料，常用於人類管理端，也可供 agent 做狀態巡檢。',
+              request: {
+                action: 'list_relay',
+                username: 'agent',
+                password: '******',
+                include_trashed: 'true',
+                limit: 1000
+              },
+              response: {
+                ok: true,
+                rows: []
+              },
+              notes: [
+                '若只是處理新任務，優先用 `list_pending_relay`。',
+                '`include_trashed` 可讓管理端看見清單垃圾桶資料；真實 Drive 檔案不會被刪。'
+              ]
+            },
+            {
+              title: 'update_relay_result',
+              summary: 'Agent 成功處理後回填結果。',
+              request: {
+                action: 'update_relay_result',
+                username: 'agent',
+                password: '******',
+                relay_id: 'REL-20260517120000-12345',
+                processed_by: 'agent-vision-01',
+                process_status: 'done',
+                response_text: '圖片中包含一張發票，日期、金額與統一編號已初步辨識。',
+                response_json: {
+                  document_type: 'invoice',
+                  confidence: 0.91,
+                  fields: {
+                    date: '待確認',
+                    amount: '待確認'
+                  },
+                  next_step: 'human_confirm'
+                },
+                response_memo: '建議由人類確認金額後再進 ERP staging。'
+              },
+              response: {
+                ok: true,
+                relay_id: 'REL-20260517120000-12345',
+                process_status: 'done'
+              },
+              notes: [
+                '`response_text` 給人類快速看懂結果。',
+                '`response_json` 給下一棒 runtime 或 ERP staging 做結構化處理。',
+                '`response_memo` 用來放信心分數、人工確認建議或處理限制。'
+              ]
+            },
+            {
+              title: 'mark_relay_error',
+              summary: 'Agent 處理失敗時回填錯誤原因。',
+              request: {
+                action: 'mark_relay_error',
+                username: 'agent',
+                password: '******',
+                relay_id: 'REL-20260517120000-12345',
+                processed_by: 'agent-vision-01',
+                error_message: '圖片 URL 無法讀取，可能需要重新分享 Drive 權限。'
+              },
+              response: {
+                ok: true,
+                relay_id: 'REL-20260517120000-12345',
+                process_status: 'error'
+              },
+              notes: [
+                '錯誤要可讀，讓人類知道下一步要修 Drive 權限、重新上傳，或調整 prompt。',
+                '不要靜默失敗；中轉站的價值之一就是留下可追蹤狀態。'
+              ]
+            },
+            {
+              title: 'update_relay',
+              summary: '修改 relay metadata。主要給人類管理端使用，agent 也可在明確授權下使用。',
+              request: {
+                action: 'update_relay',
+                username: 'admin',
+                password: '******',
+                relay_id: 'REL-20260517120000-12345',
+                image_file_name: '新的檔案備註',
+                original_prompt: '更新後的使用者 prompt',
+                reply_prompt: '更新後的 Prompt Response'
+              },
+              response: {
+                ok: true,
+                relay_id: 'REL-20260517120000-12345'
+              },
+              notes: [
+                '更新依據是 `relay_id`，不是 SN、row number、檔名或 URL。',
+                '這個接口只改 metadata，不重新上傳檔案，也不刪除 Drive 檔案。',
+                '中轉站不要求唯一性，因為它是 POC relay，不是正式主資料庫。'
+              ]
+            }
+          ]
+        }
+      ]
+    };
+
+    const $ = (selector) => document.querySelector(selector);
+    const $$ = (selector) => Array.from(document.querySelectorAll(selector));
+
+    function loadSettings() {
+      const saved = JSON.parse(localStorage.getItem(storeKey) || '{}');
+      state.apiUrl = saved.apiUrl || '';
+      state.username = saved.username || '';
+      state.password = saved.password || '';
+      state.role = saved.role || '';
+      state.spreadsheetUrl = saved.spreadsheetUrl || '';
+      state.uploadFolderUrl = saved.uploadFolderUrl || '';
+      $('#apiUrl').value = state.apiUrl;
+      $('#username').value = state.username;
+      $('#password').value = state.password;
+      updateLoginState();
+      updateSpreadsheetButton();
+      updateUploadFolderButton();
+    }
+
+    function saveSettings() {
+      localStorage.setItem(storeKey, JSON.stringify({
+        apiUrl: state.apiUrl,
+        username: state.username,
+        password: state.password,
+        role: state.role,
+        spreadsheetUrl: state.spreadsheetUrl,
+        uploadFolderUrl: state.uploadFolderUrl
+      }));
+    }
+
+    function updateLoginState() {
+      $('#loginState').textContent = state.username ? `已登入：${state.username}` : '尚未登入';
+    }
+
+    function updateSpreadsheetButton() {
+      const button = $('#openSpreadsheet');
+      button.disabled = !state.spreadsheetUrl;
+      button.title = state.spreadsheetUrl ? '開啟目前 Code.gs 實際使用的 Google Sheet' : '登入後由 Code.gs 回傳 Google Sheet URL';
+    }
+
+    function updateUploadFolderButton() {
+      const button = $('#openUploadFolder');
+      button.disabled = !state.uploadFolderUrl;
+      button.title = state.uploadFolderUrl ? '開啟目前 Code.gs 實際使用的上傳資料夾' : '登入後由 Code.gs 回傳上傳資料夾 URL';
+    }
+
+    async function api(action, payload = {}) {
+      if (!state.apiUrl) throw new Error('請先填入 GAS Web App URL。');
+      const response = await fetch(state.apiUrl, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify(Object.assign({}, payload, { action }))
+      });
+      const data = await response.json();
+      if (!data.ok) throw new Error(data.error || 'API request failed.');
+      return data;
+    }
+
+    function authPayload() {
+      return { username: state.username, password: state.password };
+    }
+
+    async function login(event) {
+      event.preventDefault();
+      runWithButton(event.submitter, 'loginStatus', '登入中...', async () => {
+        state.apiUrl = $('#apiUrl').value.trim();
+        state.username = $('#username').value.trim();
+        state.password = $('#password').value.trim();
+        const data = await api('login', authPayload());
+        state.role = data.user.role || '';
+        state.spreadsheetUrl = data.spreadsheet_url || '';
+        state.uploadFolderUrl = data.upload_folder_url || '';
+        saveSettings();
+        updateLoginState();
+        updateSpreadsheetButton();
+        updateUploadFolderButton();
+        setStatus('loginStatus', 'success', '登入成功。');
+        await refreshImages($('#refreshImages'));
+      });
+    }
+
+    function openSpreadsheet() {
+      const button = $('#openSpreadsheet');
+      if (!state.spreadsheetUrl) {
+        setStatus('loginStatus', 'error', '尚未取得 Google Sheet URL，請先登入。');
+        updateSpreadsheetButton();
+        return;
+      }
+      setButtonState(button, 'success');
+      window.open(state.spreadsheetUrl, '_blank', 'noopener');
+      setStatus('loginStatus', 'success', '已開啟 Code.gs 目前使用的 Google Sheet。');
+    }
+
+    function openUploadFolder() {
+      const button = $('#openUploadFolder');
+      if (!state.uploadFolderUrl) {
+        setStatus('loginStatus', 'error', '尚未取得上傳資料夾 URL，請先登入。');
+        updateUploadFolderButton();
+        return;
+      }
+      setButtonState(button, 'success');
+      window.open(state.uploadFolderUrl, '_blank', 'noopener');
+      setStatus('loginStatus', 'success', '已開啟 Code.gs 目前使用的上傳資料夾。');
+    }
+
+    function useDefaultGasUrl() {
+      const button = $('#useDefaultGasUrl');
+      setButtonState(button, 'running');
+      state.apiUrl = defaultGasUrl;
+      $('#apiUrl').value = defaultGasUrl;
+      saveSettings();
+      setStatus('loginStatus', 'success', '已帶入預設 GAS Web App URL。');
+      setButtonState(button, 'success');
+    }
+
+    async function refreshImages(button = $('#refreshImages')) {
+      return runWithButton(button, 'listStatus', '清單刷新中...', async () => {
+        if (!state.apiUrl || !state.username || !state.password) {
+          state.rows = demoRows;
+          state.readerPage = 1;
+          render();
+          setStatus('listStatus', 'success', '尚未連接 GAS，先顯示 demo 資料。');
+          return;
+        }
+        const data = await api('list_relay', Object.assign(authPayload(), {
+          include_trashed: 'true',
+          limit: 1000
+        }));
+        state.rows = data.rows || [];
+        state.readerPage = 1;
+        render();
+        setStatus('listStatus', 'success', `已載入 ${state.rows.length} 筆 relay。`);
+      });
+    }
+
+    async function submitRelay(event) {
+      event.preventDefault();
+      if (state.editRelayId) {
+        await saveRelayEdit(event);
+        return;
+      }
+      runWithButton(event.submitter, 'relayStatus', '建立 relay 中...', async () => {
+        const form = event.currentTarget;
+        const file = form.elements.file.files[0];
+        const data = Object.fromEntries(new FormData(form).entries());
+        delete data.file;
+        const payload = Object.assign(authPayload(), data);
+
+        if (file) {
+          payload.original_file_name = file.name;
+          payload.mime_type = file.type || 'application/octet-stream';
+          payload.data_base64 = await readFileAsBase64(file);
+          await api('upload_image', payload);
+        } else {
+          await api('create_relay', payload);
+        }
+
+        form.reset();
+        setStatus('relayStatus', 'success', 'Relay 已建立。');
+        await refreshImages($('#refreshImages'));
+      });
+    }
+
+    async function saveRelayEdit(event) {
+      runWithButton(event.submitter, 'relayStatus', '儲存修改中...', async () => {
+        const payload = Object.assign(authPayload(), relayPayloadFromForm(), {
+          relay_id: state.editRelayId
+        });
+        await api('update_relay', payload);
+        setStatus('relayStatus', 'success', 'Relay 已更新，正在回到清單。');
+        const returnUrl = sessionStorage.getItem('relay-edit-return') || clearEditFromUrl(window.location.href);
+        sessionStorage.removeItem('relay-edit-return');
+        window.location.href = returnUrl;
+      });
+    }
+
+    function readFileAsBase64(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(String(reader.result).split(',')[1] || '');
+        reader.onerror = () => reject(reader.error || new Error('File read failed.'));
+        reader.readAsDataURL(file);
+      });
+    }
+
+    function relayPayloadFromForm() {
+      const form = $('#relayForm');
+      const data = Object.fromEntries(new FormData(form).entries());
+      delete data.file;
+      return data;
+    }
+
+    function relayPackageFromForm() {
+      return normalizeRelayPackage(Object.assign(relayPayloadFromForm(), {
+        relay_id: state.editRelayId || '',
+        package_source: state.editRelayId ? 'edit_form' : 'create_form'
+      }));
+    }
+
+    function normalizeRelayPackage(row) {
+      return {
+        package_type: 'falo_ai_mesh_relay_instruction_package',
+        package_version: '1.01',
+        relay_id: row.relay_id || '',
+        relay_mode: row.relay_mode || 'image_url_only',
+        username: row.username || state.username || '',
+        source_node: row.source_node || '',
+        target_note: row.target_note || '',
+        image_file_name: row.image_file_name || '',
+        original_file_name: row.original_file_name || '',
+        stored_file_name: row.stored_file_name || '',
+        drive_file_id: row.drive_file_id || '',
+        image_url: row.image_url || '',
+        original_prompt: row.original_prompt || '',
+        original_prompt_memo: row.original_prompt_memo || '',
+        reply_prompt: row.reply_prompt || '',
+        reply_prompt_memo: row.reply_prompt_memo || '',
+        task_status: row.task_status || 'open',
+        process_status: row.process_status || 'pending',
+        response_text: row.response_text || '',
+        response_json: row.response_json || '',
+        response_memo: row.response_memo || '',
+        created_at: row.created_at || '',
+        updated_at: row.updated_at || '',
+        generated_at: new Date().toISOString()
+      };
+    }
+
+    function generateFormPackage() {
+      const button = $('#generateFormPackage');
+      setButtonState(button, 'running');
+      const packageId = 'form';
+      state.packages[packageId] = relayPackageFromForm();
+      renderPackagePanel('#formPackagePanel', packageId, state.packages[packageId], true);
+      setButtonState(button, 'success');
+      setStatus('relayStatus', 'success', '指令封包已產生，可展開查看、複製或匯出。');
+    }
+
+    function showRowPackage(relayId, button) {
+      const row = state.rows.find((item) => String(item.relay_id) === String(relayId));
+      if (!row) return;
+      const packageId = `relay-${relayId}`;
+      state.packages[packageId] = normalizeRelayPackage(row);
+      renderPackagePanel(`#package-${cssEscape(relayId)}`, packageId, state.packages[packageId], true);
+      setButtonState(button, 'success');
+      setStatus('listStatus', 'success', '此筆 relay 的指令封包已產生。');
+    }
+
+    function renderPackagePanel(selector, packageId, relayPackage, open) {
+      const target = $(selector);
+      if (!target) return;
+      const json = JSON.stringify(relayPackage, null, 2);
+      target.innerHTML = `
+        <div class="package-panel">
+          <details ${open ? 'open' : ''}>
+            <summary>指令封包</summary>
+            <pre>${escapeHtml(json)}</pre>
+          </details>
+          <div class="actions">
+            <button type="button" data-copy-package="${escapeAttr(packageId)}">複製封包</button>
+            <button type="button" data-export-package="${escapeAttr(packageId)}">匯出 JSON</button>
+          </div>
+        </div>
+      `;
+      bindDynamicButtons();
+    }
+
+    async function copyPackage(packageId, button) {
+      const relayPackage = state.packages[packageId];
+      if (!relayPackage) return;
+      await copyText(
+        JSON.stringify(relayPackage, null, 2),
+        button,
+        '已複製指令封包。',
+        packageId === 'form' ? 'relayStatus' : 'listStatus'
+      );
+    }
+
+    function exportPackage(packageId, button) {
+      const relayPackage = state.packages[packageId];
+      if (!relayPackage) return;
+      setButtonState(button, 'running');
+      const relayId = relayPackage.relay_id || 'draft';
+      const blob = new Blob([JSON.stringify(relayPackage, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = `relay-package-${relayId}.json`;
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      URL.revokeObjectURL(url);
+      setButtonState(button, 'success');
+    }
+
+    async function trashImageRecord(relayId, button) {
+      if (!relayId) return;
+      runWithButton(button, 'listStatus', '丟入清單垃圾桶中...', async () => {
+        await api('trash_image', Object.assign(authPayload(), { relay_id: relayId }));
+        setStatus('listStatus', 'success', '已丟入清單垃圾桶，Drive 檔案未刪除。');
+        await refreshImages($('#refreshImages'));
+      });
+    }
+
+    async function restoreImageRecord(relayId, button) {
+      if (!relayId) return;
+      runWithButton(button, 'listStatus', '恢復中...', async () => {
+        await api('restore_image', Object.assign(authPayload(), { relay_id: relayId }));
+        setStatus('listStatus', 'success', '已從清單垃圾桶恢復。');
+        await refreshImages($('#refreshImages'));
+      });
+    }
+
+    async function deleteImageRecord(relayId, button) {
+      if (!relayId) return;
+      if (!confirm('這會從清單真刪除，但不會刪除 Google Drive 檔案。要繼續嗎？')) return;
+      runWithButton(button, 'listStatus', '清單真刪除中...', async () => {
+        await api('delete_image_record', Object.assign(authPayload(), { relay_id: relayId }));
+        setStatus('listStatus', 'success', '已從清單真刪除，Drive 檔案未刪除。');
+        await refreshImages($('#refreshImages'));
+      });
+    }
+
+    function render() {
+      updateUsernameFilter();
+      renderReader();
+    }
+
+    function renderReader() {
+      const filtered = getReaderRows();
+      const pageSizeValue = $('#readerPageSize').value;
+      const pageSize = pageSizeValue === 'all' ? filtered.length || 1 : Number(pageSizeValue);
+      const totalPages = Math.max(Math.ceil(filtered.length / pageSize), 1);
+      state.readerPage = Math.min(Math.max(state.readerPage, 1), totalPages);
+      const start = pageSizeValue === 'all' ? 0 : (state.readerPage - 1) * pageSize;
+      const pageRows = pageSizeValue === 'all' ? filtered : filtered.slice(start, start + pageSize);
+
+      $('#readerCount').textContent = `${pageRows.length} / ${filtered.length}`;
+      $('#readerPageInfo').textContent = `page ${state.readerPage} / ${totalPages}`;
+      $('#readerPrev').disabled = state.readerPage <= 1 || pageSizeValue === 'all';
+      $('#readerNext').disabled = state.readerPage >= totalPages || pageSizeValue === 'all';
+      $('#readerStatus').textContent = `清單已套用搜尋、篩選、排序與分頁。來源資料共 ${state.rows.length} 筆。`;
+      $('#readerTable').innerHTML = pageRows.length
+        ? pageRows.map(renderManagementRow).join('')
+        : '<div class="muted">沒有符合條件的資料。</div>';
+      bindDynamicButtons();
+    }
+
+    function renderManagementRow(row) {
+      const isTrashed = String(row.status || 'active') === 'trashed';
+      const imageUrl = row.image_url || '';
+      const thumbnails = thumbnailCandidates(imageUrl);
+      const thumbnailUrl = thumbnails[0] || '';
+      const fileRemark = row.image_file_name || '';
+      const originalFileName = row.original_file_name || '';
+      const storedFileName = row.stored_file_name || '';
+      const title = fileRemark || originalFileName || row.relay_id || 'Image relay';
+      return `
+        <article class="management-card">
+          <a class="thumb" href="${escapeAttr(imageUrl || '#')}" target="_blank" rel="noopener">
+            <img src="${escapeAttr(thumbnailUrl)}" alt="${escapeAttr(title)}" data-thumbnail-list="${escapeAttr(thumbnails.join('\n'))}" data-thumbnail-index="0" onerror="advanceThumbnail(this);">
+            <span hidden>縮圖不可用</span>
+          </a>
+          <div class="management-body">
+            <div>
+              <h3>${escapeHtml(title)}</h3>
+              <div class="management-meta">
+                <span class="pill">${escapeHtml(row.relay_mode || 'image_url_only')}</span>
+                <span class="pill warn">${escapeHtml(row.process_status || 'pending')}</span>
+                <span class="pill warn">${escapeHtml(row.status || 'active')}</span>
+                <span class="muted">${escapeHtml(row.username || '')}</span>
+              </div>
+            </div>
+            <div class="management-grid">
+              <div class="management-field">
+                <strong>檔案備註</strong>
+                <div>${escapeHtml(fileRemark || '未填寫')}</div>
+              </div>
+              <div class="management-field">
+                <strong>原始檔名</strong>
+                <div>${escapeHtml(originalFileName || '未提供')}</div>
+              </div>
+              <div class="management-field full">
+                <strong>Drive 儲存檔名</strong>
+                <div>${escapeHtml(storedFileName || '非本頁上傳或尚未回填')}</div>
+              </div>
+              <div class="management-field">
+                <strong>使用者 prompt</strong>
+                <div>${escapeHtml(row.original_prompt || '')}</div>
+              </div>
+              <div class="management-field">
+                <strong>memo1</strong>
+                <div>${escapeHtml(row.original_prompt_memo || '')}</div>
+              </div>
+              <div class="management-field">
+                <strong>下一棒 / Target Note</strong>
+                <div>${escapeHtml(row.target_note || '')}</div>
+              </div>
+              <div class="management-field">
+                <strong>Prompt Response</strong>
+                <div>${escapeHtml(row.reply_prompt || row.response_text || '')}</div>
+              </div>
+              <div class="management-field full">
+                <strong>Prompt Response memo</strong>
+                <div>${escapeHtml(row.reply_prompt_memo || row.response_memo || '')}</div>
+              </div>
+              <div class="management-field full">
+                <strong>Agent result</strong>
+                <div>${escapeHtml(row.response_text || '')}</div>
+              </div>
+            </div>
+            <div class="url-row">
+              <code>${escapeHtml(imageUrl)}</code>
+              <button data-copy="${escapeAttr(imageUrl)}" type="button">複製 URL</button>
+              <a class="button-link" href="${escapeAttr(imageUrl || '#')}" target="_blank" rel="noopener">開啟圖片</a>
+            </div>
+            <div class="actions">
+              <button data-package-relay="${escapeAttr(row.relay_id || '')}" type="button">指令封包</button>
+              <button data-edit-relay="${escapeAttr(row.relay_id || '')}" type="button">修改</button>
+              ${isTrashed
+                ? `<button data-restore-relay="${escapeAttr(row.relay_id || '')}" type="button">恢復</button>`
+                : `<button data-trash-relay="${escapeAttr(row.relay_id || '')}" type="button">丟入垃圾桶</button>`}
+              <button class="danger" data-delete-relay="${escapeAttr(row.relay_id || '')}" type="button">清單真刪除</button>
+            </div>
+            <div id="package-${escapeAttr(row.relay_id || '')}"></div>
+            <p class="muted"><code>${escapeHtml(row.relay_id || '')}</code> · uploaded: ${escapeHtml(row.created_at || '')} · updated: ${escapeHtml(row.updated_at || '')}</p>
+          </div>
+        </article>
+      `;
+    }
+
+    function normalizeImageUrl(url) {
+      const value = String(url || '').trim();
+      if (!value) return '';
+      const fileMatch = value.match(/\/file\/d\/([^/]+)/);
+      const idMatch = value.match(/[?&]id=([^&]+)/);
+      const id = fileMatch ? fileMatch[1] : (idMatch ? idMatch[1] : '');
+      return id ? `https://drive.google.com/uc?export=view&id=${encodeURIComponent(id)}` : value;
+    }
+
+    function thumbnailCandidates(url) {
+      const value = String(url || '').trim();
+      if (!value) return [];
+      const fileMatch = value.match(/\/file\/d\/([^/]+)/);
+      const idMatch = value.match(/[?&]id=([^&]+)/);
+      const id = fileMatch ? fileMatch[1] : (idMatch ? idMatch[1] : '');
+      if (!id) return [value];
+      return [
+        `https://drive.google.com/thumbnail?id=${encodeURIComponent(id)}&sz=w800`,
+        `https://lh3.googleusercontent.com/d/${encodeURIComponent(id)}`,
+        normalizeImageUrl(value),
+        value
+      ].filter((candidate, index, list) => candidate && list.indexOf(candidate) === index);
+    }
+
+    function advanceThumbnail(image) {
+      const list = String(image.dataset.thumbnailList || '').split('\n').filter(Boolean);
+      const nextIndex = Number(image.dataset.thumbnailIndex || 0) + 1;
+      if (nextIndex < list.length) {
+        image.dataset.thumbnailIndex = String(nextIndex);
+        image.src = list[nextIndex];
+        return;
+      }
+      image.hidden = true;
+      if (image.nextElementSibling) image.nextElementSibling.hidden = false;
+    }
+
+    function getReaderRows() {
+      const query = $('#readerSearch').value.trim().toLowerCase();
+      const statusFilter = $('#filterStatus').value;
+      const processFilter = $('#filterProcessStatus').value;
+      const modeFilter = $('#filterRelayMode').value;
+      const userFilter = $('#filterUsername').value;
+      const sortField = $('#readerSortField').value;
+      const sortDir = $('#readerSortDir').value;
+      const rows = state.rows.filter((row) => {
+        if (statusFilter !== 'all' && String(row.status || 'active') !== statusFilter) return false;
+        if (processFilter !== 'all' && String(row.process_status || 'pending') !== processFilter) return false;
+        if (modeFilter !== 'all' && String(row.relay_mode || '') !== modeFilter) return false;
+        if (userFilter !== 'all' && String(row.username || '') !== userFilter) return false;
+        if (!query) return true;
+        return [
+          row.relay_id,
+          row.image_file_name,
+          row.original_file_name,
+          row.stored_file_name,
+          row.image_url,
+          row.username,
+          row.source_node,
+          row.target_note,
+          row.original_prompt,
+          row.original_prompt_memo,
+          row.reply_prompt,
+          row.response_text,
+          row.status,
+          row.process_status
+        ].some((value) => String(value || '').toLowerCase().includes(query));
+      });
+      rows.sort((a, b) => {
+        const av = String(a[sortField] || '');
+        const bv = String(b[sortField] || '');
+        return sortDir === 'asc' ? av.localeCompare(bv) : bv.localeCompare(av);
+      });
+      return rows;
+    }
+
+    function updateUsernameFilter() {
+      const current = $('#filterUsername').value;
+      const users = Array.from(new Set(state.rows.map((row) => row.username).filter(Boolean))).sort();
+      $('#filterUsername').innerHTML = '<option value="all">全部</option>' + users.map((user) => `<option value="${escapeAttr(user)}">${escapeHtml(user)}</option>`).join('');
+      $('#filterUsername').value = users.includes(current) ? current : 'all';
+    }
+
+    function bindDynamicButtons() {
+      $$('[data-copy]').forEach((button) => {
+        button.onclick = () => copyText(button.dataset.copy, button);
+      });
+      $$('[data-package-relay]').forEach((button) => {
+        button.onclick = () => showRowPackage(button.dataset.packageRelay, button);
+      });
+      $$('[data-copy-package]').forEach((button) => {
+        button.onclick = () => copyPackage(button.dataset.copyPackage, button);
+      });
+      $$('[data-export-package]').forEach((button) => {
+        button.onclick = () => exportPackage(button.dataset.exportPackage, button);
+      });
+      $$('[data-edit-relay]').forEach((button) => {
+        button.onclick = () => goEditRelay(button.dataset.editRelay);
+      });
+      $$('[data-trash-relay]').forEach((button) => {
+        button.onclick = () => trashImageRecord(button.dataset.trashRelay, button);
+      });
+      $$('[data-restore-relay]').forEach((button) => {
+        button.onclick = () => restoreImageRecord(button.dataset.restoreRelay, button);
+      });
+      $$('[data-delete-relay]').forEach((button) => {
+        button.onclick = () => deleteImageRecord(button.dataset.deleteRelay, button);
+      });
+    }
+
+    async function copyText(text, button, successMessage = '已複製 URL。', statusId = 'listStatus') {
+      try {
+        setButtonState(button, 'running');
+        await navigator.clipboard.writeText(text);
+        setButtonState(button, 'success');
+        setStatus(statusId, 'success', successMessage);
+      } catch (err) {
+        setButtonState(button, 'error');
+        setStatus(statusId, 'error', '複製失敗，請手動選取。');
+      }
+    }
+
+    function goEditRelay(relayId) {
+      if (!relayId) return;
+      sessionStorage.setItem('relay-edit-return', window.location.href);
+      const url = new URL(window.location.href);
+      url.searchParams.set('edit', relayId);
+      url.searchParams.delete('v');
+      window.location.href = url.toString();
+    }
+
+    async function loadEditMode() {
+      const relayId = new URL(window.location.href).searchParams.get('edit');
+      if (!relayId) return;
+      state.editRelayId = relayId;
+      switchTab('main');
+      $('#relaySubmitButton').textContent = '儲存修改';
+      $('#cancelEdit').hidden = false;
+      $('#relayForm').elements.file.disabled = true;
+      setStatus('relayStatus', 'running', `正在載入 ${relayId}。`);
+
+      try {
+        if (!state.apiUrl || !state.username || !state.password) {
+          throw new Error('編輯模式需要先登入，或本機已有登入資料。');
+        }
+        const data = await api('get_relay', Object.assign(authPayload(), { relay_id: relayId }));
+        fillRelayForm(data.relay || {});
+        setStatus('relayStatus', 'success', `已進入修改模式：${relayId}`);
+        document.querySelector('#relayForm').scrollIntoView({ behavior: 'smooth', block: 'start' });
+      } catch (err) {
+        setStatus('relayStatus', 'error', err.message);
+      }
+    }
+
+    function fillRelayForm(row) {
+      const form = $('#relayForm');
+      [
+        'image_url',
+        'image_file_name',
+        'original_file_name',
+        'original_prompt',
+        'original_prompt_memo',
+        'relay_mode',
+        'target_note',
+        'source_node',
+        'reply_prompt',
+        'reply_prompt_memo'
+      ].forEach((name) => {
+        if (form.elements[name]) form.elements[name].value = row[name] || '';
+      });
+    }
+
+    function cancelEdit() {
+      const returnUrl = sessionStorage.getItem('relay-edit-return') || clearEditFromUrl(window.location.href);
+      sessionStorage.removeItem('relay-edit-return');
+      window.location.href = returnUrl;
+    }
+
+    function clearEditFromUrl(urlText) {
+      const url = new URL(urlText);
+      url.searchParams.delete('edit');
+      return url.toString();
+    }
+
+    function cssEscape(value) {
+      if (window.CSS && CSS.escape) return CSS.escape(String(value));
+      return String(value).replace(/[^a-zA-Z0-9_-]/g, '\\$&');
+    }
+
+    function logout() {
+      const button = $('#logoutButton');
+      setButtonState(button, 'running');
+      localStorage.removeItem(storeKey);
+      state.username = '';
+      state.password = '';
+      state.role = '';
+      state.spreadsheetUrl = '';
+      state.uploadFolderUrl = '';
+      $('#username').value = '';
+      $('#password').value = '';
+      updateLoginState();
+      updateSpreadsheetButton();
+      updateUploadFolderButton();
+      setStatus('loginStatus', 'success', '已清除本機登入資料。');
+      setButtonState(button, 'success');
+    }
+
+    async function runWithButton(button, statusId, runningMessage, task) {
+      try {
+        setButtonState(button, 'running');
+        setStatus(statusId, 'running', runningMessage);
+        await task();
+        setButtonState(button, 'success');
+      } catch (err) {
+        setButtonState(button, 'error');
+        setStatus(statusId, 'error', err.message);
+      }
+    }
+
+    function setButtonState(button, stateName) {
+      if (!button) return;
+      button.classList.remove('is-running', 'is-success', 'is-error');
+      if (stateName === 'running') button.classList.add('is-running');
+      if (stateName === 'success') button.classList.add('is-success');
+      if (stateName === 'error') button.classList.add('is-error');
+      button.disabled = stateName === 'running';
+      clearTimeout(button._stateTimer);
+      if (stateName === 'success' || stateName === 'error') {
+        button._stateTimer = setTimeout(() => {
+          button.classList.remove('is-success', 'is-error');
+          button.disabled = false;
+        }, 1800);
+      }
+    }
+
+    function setStatus(id, type, message) {
+      const box = $('#' + id);
+      if (!box) return;
+      box.classList.remove('running', 'success', 'error');
+      if (type === 'running') box.classList.add('running');
+      if (type === 'success') box.classList.add('success');
+      if (type === 'error') box.classList.add('error');
+      box.textContent = message;
+    }
+
+    function switchTab(tabName) {
+      $$('.tab-button').forEach((button) => button.classList.toggle('active', button.dataset.tab === tabName));
+      $$('.tab-view').forEach((view) => view.classList.toggle('active', view.id === 'tab-' + tabName));
+    }
+
+    function escapeHtml(value) {
+      return String(value)
+        .replaceAll('&', '&amp;')
+        .replaceAll('<', '&lt;')
+        .replaceAll('>', '&gt;')
+        .replaceAll('"', '&quot;')
+        .replaceAll("'", '&#039;');
+    }
+
+    function escapeAttr(value) {
+      return escapeHtml(value).replaceAll('`', '&#096;');
+    }
+
+    function renderInline(value) {
+      return escapeHtml(value).replace(/`([^`]+)`/g, '<code>$1</code>');
+    }
+
+    function renderAgentGuide() {
+      $('#agentGuideIntro').innerHTML = renderInline(agentGuideDocument.intro);
+      $('#agentGuideHtml').innerHTML = agentGuideDocument.groups.map((group, index) => `
+        <details class="doc-details" ${index === 0 ? 'open' : ''}>
+          <summary>${escapeHtml(group.title)}</summary>
+          <div class="doc-section-body">
+            <p>${renderInline(group.description || '')}</p>
+            ${group.sections.map(renderAgentGuideSection).join('')}
+          </div>
+        </details>
+      `).join('');
+    }
+
+    function renderAgentGuideSection(section) {
+      return `
+        <details class="doc-details">
+          <summary>${escapeHtml(section.title)}${section.summary ? `：${escapeHtml(section.summary)}` : ''}</summary>
+          <div class="doc-section-body">
+            ${(section.paragraphs || []).map((text) => `<p>${renderInline(text)}</p>`).join('')}
+            ${section.steps ? renderGuideSteps(section.steps) : ''}
+            ${section.fields ? renderGuideFieldTable(section.fields) : ''}
+            ${section.request ? renderGuideJsonBlock('Request JSON', section.request) : ''}
+            ${section.response ? renderGuideJsonBlock('Response JSON', section.response) : ''}
+            ${section.notes ? renderGuideNotes(section.notes) : ''}
+          </div>
+        </details>
+      `;
+    }
+
+    function renderGuideSteps(steps) {
+      return `
+        <div class="doc-flow">
+          ${steps.map((step, index) => `<div class="doc-step"><strong>Step ${index + 1}</strong>：${renderInline(step)}</div>`).join('')}
+        </div>
+      `;
+    }
+
+    function renderGuideFieldTable(fields) {
+      return `
+        <table class="doc-table">
+          <thead><tr><th>欄位</th><th>用途</th></tr></thead>
+          <tbody>
+            ${fields.map(([field, usage]) => `<tr><td>${renderInline(field)}</td><td>${renderInline(usage)}</td></tr>`).join('')}
+          </tbody>
+        </table>
+      `;
+    }
+
+    function renderGuideJsonBlock(title, value) {
+      return `
+        <div>
+          <h3>${escapeHtml(title)}</h3>
+          <pre>${escapeHtml(JSON.stringify(value, null, 2))}</pre>
+        </div>
+      `;
+    }
+
+    function renderGuideNotes(notes) {
+      return `
+        <div>
+          <h3>注意事項</h3>
+          <ul>${notes.map((note) => `<li>${renderInline(note)}</li>`).join('')}</ul>
+        </div>
+      `;
+    }
+
+    function agentGuideToMarkdown() {
+      const lines = [
+        `# ${agentGuideDocument.title}`,
+        '',
+        `版本：${agentGuideDocument.version}`,
+        '',
+        agentGuideDocument.intro,
+        ''
+      ];
+
+      agentGuideDocument.groups.forEach((group) => {
+        lines.push(`## ${group.title}`, '', group.description || '', '');
+        group.sections.forEach((section) => {
+          lines.push(`### ${section.title}`, '');
+          if (section.summary) lines.push(section.summary, '');
+          (section.paragraphs || []).forEach((paragraph) => lines.push(paragraph, ''));
+          if (section.steps) {
+            lines.push('#### 操作流程', '');
+            section.steps.forEach((step, index) => lines.push(`${index + 1}. ${step}`));
+            lines.push('');
+          }
+          if (section.fields) {
+            lines.push('#### 欄位說明', '', '| 欄位 | 用途 |', '| --- | --- |');
+            section.fields.forEach(([field, usage]) => lines.push(`| ${field} | ${usage} |`));
+            lines.push('');
+          }
+          if (section.request) {
+            lines.push('#### Request JSON', '', '```json', JSON.stringify(section.request, null, 2), '```', '');
+          }
+          if (section.response) {
+            lines.push('#### Response JSON', '', '```json', JSON.stringify(section.response, null, 2), '```', '');
+          }
+          if (section.notes) {
+            lines.push('#### 注意事項', '');
+            section.notes.forEach((note) => lines.push(`- ${note}`));
+            lines.push('');
+          }
+        });
+      });
+
+      return lines.join('\n').replace(/\n{3,}/g, '\n\n').trim() + '\n';
+    }
+
+    function showAgentGuideMarkdown(button) {
+      const markdown = agentGuideToMarkdown();
+      const target = $('#agentGuideMdOutput');
+      target.hidden = false;
+      target.innerHTML = `
+        <div class="package-panel">
+          <details open>
+            <summary>Markdown 輸出預覽</summary>
+            <pre>${escapeHtml(markdown)}</pre>
+          </details>
+        </div>
+      `;
+      setButtonState(button, 'success');
+      setStatus('agentGuideStatus', 'success', '已用同一份 Tab3 內容產生 Markdown 預覽。');
+    }
+
+    async function copyAgentGuideMarkdown(button) {
+      await copyText(agentGuideToMarkdown(), button, '已複製 Tab3 Markdown。', 'agentGuideStatus');
+    }
+
+    function downloadAgentGuideMarkdown(button) {
+      setButtonState(button, 'running');
+      const blob = new Blob([agentGuideToMarkdown()], { type: 'text/markdown;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = 'falo-ai-mesh-agent-gas-api-guide.md';
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      URL.revokeObjectURL(url);
+      setButtonState(button, 'success');
+      setStatus('agentGuideStatus', 'success', '已下載 Tab3 Markdown。');
+    }
+
+    $('#loginForm').addEventListener('submit', login);
+    $('#useDefaultGasUrl').addEventListener('click', useDefaultGasUrl);
+    $('#openSpreadsheet').addEventListener('click', openSpreadsheet);
+    $('#openUploadFolder').addEventListener('click', openUploadFolder);
+    $('#logoutButton').addEventListener('click', logout);
+    $('#refreshImages').addEventListener('click', () => refreshImages($('#refreshImages')));
+    $('#relayForm').addEventListener('submit', submitRelay);
+    $('#generateFormPackage').addEventListener('click', generateFormPackage);
+    $('#cancelEdit').addEventListener('click', cancelEdit);
+    $('#showAgentGuideMd').addEventListener('click', (event) => showAgentGuideMarkdown(event.currentTarget));
+    $('#copyAgentGuideMd').addEventListener('click', (event) => copyAgentGuideMarkdown(event.currentTarget));
+    $('#downloadAgentGuideMd').addEventListener('click', (event) => downloadAgentGuideMarkdown(event.currentTarget));
+    $$('.tab-button').forEach((button) => button.addEventListener('click', () => switchTab(button.dataset.tab)));
+    ['readerSearch', 'filterStatus', 'filterProcessStatus', 'filterRelayMode', 'filterUsername', 'readerSortField', 'readerSortDir', 'readerPageSize'].forEach((id) => {
+      $('#' + id).addEventListener('input', () => { state.readerPage = 1; renderReader(); });
+      $('#' + id).addEventListener('change', () => { state.readerPage = 1; renderReader(); });
+    });
+    $('#readerPrev').addEventListener('click', () => { state.readerPage -= 1; renderReader(); });
+    $('#readerNext').addEventListener('click', () => { state.readerPage += 1; renderReader(); });
+
+    loadSettings();
+    renderAgentGuide();
+    refreshImages($('#refreshImages'));
+    loadEditMode();
+  </script>
+</body>
+</html>

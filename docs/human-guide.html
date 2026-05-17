@@ -1,0 +1,211 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>C4E Relay Package Human Guide</title>
+  <style>
+    :root {
+      --bg: #f6f7f9;
+      --surface: #fff;
+      --ink: #1d2430;
+      --muted: #667085;
+      --line: #d8dee8;
+      --accent: #0f766e;
+      --warn: #b54708;
+      --radius: 8px;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.65;
+    }
+    header {
+      background: #101828;
+      color: #fff;
+      border-bottom: 4px solid var(--accent);
+      padding: 30px 0;
+    }
+    main, .shell {
+      width: min(1080px, calc(100% - 32px));
+      margin: 0 auto;
+    }
+    h1 {
+      margin: 0;
+      font-size: clamp(1.8rem, 3vw, 2.6rem);
+      letter-spacing: 0;
+    }
+    h2, h3 { letter-spacing: 0; }
+    .subtitle { color: #d0d5dd; margin: 8px 0 0; }
+    main { padding: 24px 0 48px; display: grid; gap: 16px; }
+    section {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 18px;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+    }
+    .flow {
+      display: grid;
+      gap: 8px;
+      margin: 12px 0;
+    }
+    .step {
+      border: 1px solid var(--line);
+      border-left: 5px solid var(--accent);
+      border-radius: var(--radius);
+      padding: 12px;
+      background: #fbfcfe;
+    }
+    code, pre {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      overflow-wrap: anywhere;
+    }
+    pre {
+      padding: 12px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: #f8fafc;
+      overflow-x: auto;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 8px;
+    }
+    th, td {
+      border-bottom: 1px solid var(--line);
+      padding: 9px 10px;
+      text-align: left;
+      vertical-align: top;
+    }
+    th { background: #eef2f7; }
+    .note { color: var(--muted); }
+    .warn { color: var(--warn); font-weight: 700; }
+    .ok { color: var(--accent); font-weight: 700; }
+    @media (max-width: 760px) {
+      .grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="shell">
+      <h1>C4E Relay Package 人類版說明</h1>
+      <p class="subtitle">把使用者與 AI Mesh note 之間的直接溝通，改成可保存、可追蹤、可回填的非同步中轉。</p>
+    </div>
+  </header>
+
+  <main>
+    <section>
+      <h2>核心定位</h2>
+      <p>C4E 不是完整平台，也不是雲端硬碟。它是一個 AI Mesh 中轉站，讓使用者可以把圖片網址或完整指令封包交給 AI Mesh 上的處理 note / agent。</p>
+    </section>
+
+    <section class="grid">
+      <div>
+        <h2>情境一：只提供圖片 URL</h2>
+        <p>使用者原本想上傳圖片給 AI，但因為附件、權限、runtime 或 connector 限制，改成只提供 Google 圖片網址。</p>
+        <pre>relay_mode = image_url_only
+image_url = Google 圖片網址
+prompt = 系統預設</pre>
+      </div>
+      <div>
+        <h2>情境二：完整指令封包</h2>
+        <p>使用者不是單純傳圖片，而是把圖片網址、原始指令、回覆指令與 memo 一起交給處理 note。</p>
+        <pre>relay_mode = prompt_package
+image_url = Google 圖片網址
+original_prompt = 使用者指定
+reply_prompt = 使用者指定</pre>
+      </div>
+    </section>
+
+    <section>
+      <h2>Agent 兩步驟</h2>
+      <div class="flow">
+        <div class="step"><strong>Step 1</strong>：agent 用 <code>agent / 777777</code> 呼叫 <code>list_pending_relay</code>，取得使用者丟到中轉站的任務。</div>
+        <div class="step"><strong>Step 2</strong>：agent 讀圖片與 prompt，處理後呼叫 <code>update_relay_result</code> 回填結果。</div>
+      </div>
+    </section>
+
+    <section>
+      <h2>指令封包與修改</h2>
+      <p>Dashboard 可以把表單或清單中的 relay record 轉成「指令封包」。封包可展開查看、複製到剪貼簿，也可以匯出成 JSON，方便交給其他 AI node 或用於教學測試。</p>
+      <p>修改功能使用 <code>relay_id</code> 載入同一筆中轉任務，儲存時呼叫 <code>update_relay</code>。這只修改 metadata，不重傳檔案、不刪 Drive 檔案，也不要求檔名或備註唯一。</p>
+    </section>
+
+    <section>
+      <h2>資料表</h2>
+      <table>
+        <thead><tr><th>Sheet</th><th>用途</th></tr></thead>
+        <tbody>
+          <tr><td><code>users</code></td><td>POC 帳號：<code>user001</code>、<code>admin</code>、<code>agent</code></td></tr>
+          <tr><td><code>image_relay</code></td><td>保存圖片 URL、指令封包、agent 回填結果</td></tr>
+          <tr><td><code>operation_log</code></td><td>server 端操作紀錄</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section>
+      <h2>清單刪除邊界</h2>
+      <p>刪除只作用在清單，不刪 Google Drive 真實檔案。</p>
+      <table>
+        <thead><tr><th>動作</th><th>效果</th></tr></thead>
+        <tbody>
+          <tr><td>丟入清單垃圾桶</td><td><code>status = trashed</code>，row 保留</td></tr>
+          <tr><td>清單真刪除</td><td>從 <code>image_relay</code> 刪除 row</td></tr>
+          <tr><td>Drive 檔案</td><td class="warn">完全不動，由人類手動處理</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section>
+      <h2>Google Drive 縮圖顯示：失敗與正確做法</h2>
+      <p>這次縮圖能顯示，不是因為從 <code>file://</code> 改成 <code>127.0.0.1</code>，而是因為圖片來源改成比較適合嵌入 HTML 的 Google Drive thumbnail endpoint。</p>
+
+      <h3>容易失敗的做法</h3>
+      <table>
+        <thead><tr><th>做法</th><th>為什麼容易失敗</th></tr></thead>
+        <tbody>
+          <tr>
+            <td><code>https://drive.google.com/file/d/FILE_ID/view</code></td>
+            <td>這是給人類看的 Drive 頁面，不是圖片本體。放進 <code>&lt;img src&gt;</code> 可能拿到 HTML 頁或權限頁。</td>
+          </tr>
+          <tr>
+            <td><code>https://drive.google.com/file/d/FILE_ID/preview</code></td>
+            <td>這是預覽 iframe 頁，不適合作為縮圖圖片來源。</td>
+          </tr>
+          <tr>
+            <td><code>https://drive.google.com/uc?export=view&amp;id=FILE_ID</code></td>
+            <td>有時可用，但可能遇到 redirect、cookie、權限或 Drive 預覽尚未生成等問題。</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <h3>目前採用的正確做法</h3>
+      <p>前端會先從 Google Drive URL 抽出 <code>FILE_ID</code>，再依序嘗試多個縮圖來源。第一個成功載入的就顯示；全部失敗才顯示「縮圖不可用」。</p>
+      <pre>1. https://drive.google.com/thumbnail?id=FILE_ID&amp;sz=w800
+2. https://lh3.googleusercontent.com/d/FILE_ID
+3. https://drive.google.com/uc?export=view&amp;id=FILE_ID
+4. 使用者原始 image_url</pre>
+      <p><span class="ok">關鍵：</span><code>drive.google.com/thumbnail</code> 比一般 Drive 預覽網址更適合拿來做清單縮圖。</p>
+      <p class="note">縮圖只是人類清單輔助顯示；真正給 AI node / runtime 使用的資料仍是 <code>image_url</code>。</p>
+    </section>
+
+    <section>
+      <h2>POC 預設資源</h2>
+      <pre>SPREADSHEET_ID=1R8IZvkd0o3Kw2pRGVFJNlGUqbIdnyFr3xjZ3L9S0MNM
+CODE_FOLDER_ID=1LFSfDuL4LSK4ttTCTAtDHpJGxZzgOTa8
+UPLOAD_FOLDER_ID=1mgpM5ag2v5rSpveyoddDPTjRK2siOYIp</pre>
+      <p class="note">這些值已放在 <code>Code.gs</code> 預設值裡；Script Properties 可以覆蓋。</p>
+    </section>
+  </main>
+</body>
+</html>

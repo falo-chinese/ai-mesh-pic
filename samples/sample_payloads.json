@@ -1,0 +1,116 @@
+{
+  "login_user": {
+    "action": "login",
+    "username": "user001",
+    "password": "666666"
+  },
+  "login_admin": {
+    "action": "login",
+    "username": "admin",
+    "password": "888888"
+  },
+  "login_agent": {
+    "action": "login",
+    "username": "agent",
+    "password": "777777"
+  },
+  "create_image_url_only": {
+    "action": "create_relay",
+    "username": "user001",
+    "password": "666666",
+    "relay_mode": "image_url_only",
+    "image_url": "https://drive.google.com/uc?export=view&id=GOOGLE_FILE_ID",
+    "image_file_name": "檔案備註",
+    "source_node": "user-upload-url",
+    "target_note": "ai-mesh-note-default"
+  },
+  "create_prompt_package": {
+    "action": "create_relay",
+    "username": "user001",
+    "password": "666666",
+    "relay_mode": "prompt_package",
+    "image_url": "https://drive.google.com/uc?export=view&id=GOOGLE_FILE_ID",
+    "image_file_name": "檔案備註",
+    "original_file_name": "optional-original-name.png",
+    "source_node": "user001",
+    "target_note": "ai-mesh-note-vision-01",
+    "original_prompt": "請觀察這張圖片，整理出可給下一個 AI node 使用的重點。",
+    "reply_prompt": "請用繁體中文回覆，包含觀察、判斷、下一步建議。",
+    "original_prompt_memo": "給其他 AI node 使用的原始指令說明。",
+    "reply_prompt_memo": "給 AI runtime 回覆時的格式與語氣提醒。"
+  },
+  "upload_image": {
+    "action": "upload_image",
+    "username": "user001",
+    "password": "666666",
+    "relay_mode": "prompt_package",
+    "source_node": "browser-dashboard",
+    "image_file_name": "發票測試圖",
+    "original_file_name": "receipt.png",
+    "mime_type": "image/png",
+    "data_base64": "replace-with-base64-image",
+    "original_prompt": "請辨識圖片內容。",
+    "reply_prompt": "請回覆可供下一個節點使用的摘要。"
+  },
+  "list_pending_relay": {
+    "action": "list_pending_relay",
+    "username": "agent",
+    "password": "777777"
+  },
+  "claim_relay": {
+    "action": "claim_relay",
+    "username": "agent",
+    "password": "777777",
+    "relay_id": "REL-20260517120000-12345",
+    "assigned_agent": "agent-vision-01"
+  },
+  "update_relay_result": {
+    "action": "update_relay_result",
+    "username": "agent",
+    "password": "777777",
+    "relay_id": "REL-20260517120000-12345",
+    "processed_by": "agent-vision-01",
+    "process_status": "done",
+    "response_text": "圖片中包含一張收據，日期與金額已初步辨識。",
+    "response_json": {
+      "type": "receipt",
+      "confidence": 0.91,
+      "next_step": "human_confirm"
+    },
+    "response_memo": "建議由人類確認金額後再進 ERP staging。"
+  },
+  "update_relay": {
+    "action": "update_relay",
+    "username": "admin",
+    "password": "888888",
+    "relay_id": "REL-20260517120000-12345",
+    "relay_mode": "prompt_package",
+    "image_url": "https://drive.google.com/uc?export=view&id=GOOGLE_FILE_ID",
+    "image_file_name": "更新後的檔案備註",
+    "original_file_name": "receipt.png",
+    "source_node": "browser-dashboard",
+    "target_note": "ai-mesh-note-vision-01",
+    "original_prompt": "請重新辨識圖片內容。",
+    "original_prompt_memo": "人工修改 metadata。",
+    "reply_prompt": "請回覆可供下一個節點使用的摘要。",
+    "reply_prompt_memo": "保持繁體中文與條列式。"
+  },
+  "trash_image": {
+    "action": "trash_image",
+    "username": "user001",
+    "password": "666666",
+    "relay_id": "REL-20260517120000-12345"
+  },
+  "delete_image_record": {
+    "action": "delete_image_record",
+    "username": "admin",
+    "password": "888888",
+    "relay_id": "REL-20260517120000-12345"
+  },
+  "export_relay_json": {
+    "action": "export_relay_json",
+    "username": "admin",
+    "password": "888888",
+    "include_trashed": "true"
+  }
+}
